@@ -1,6 +1,5 @@
 # Next-Gen Docforce (Living Docs)
 
-> 10th Grade Explanation
 Instruction manuals for software usually get old fast because the software changes every day.
 This AI watches the changes and instantly rewrites the manual so it is never out of date.
 
