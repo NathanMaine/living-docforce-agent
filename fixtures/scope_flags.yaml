@@ -1,0 +1,7 @@
+scope_id: "feature-flags-check"
+code_paths: []
+config_paths:
+  - "fixtures/config/flags.yaml"
+doc_paths:
+  - "fixtures/docs/flags.md"
+focus: "flags"

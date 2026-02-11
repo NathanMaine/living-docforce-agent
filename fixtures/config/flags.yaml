@@ -1,0 +1,8 @@
+# Feature flags configuration
+feature_flags:
+  enable_dark_mode: true
+  enable_export_csv: false
+  enable_notifications: true
+  max_upload_size_mb: 50
+  default_page_size: 25
+  enable_beta_dashboard: true

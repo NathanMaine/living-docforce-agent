@@ -1,32 +1,132 @@
-# Next-Gen Docforce (Living Docs)
+# Documentation Drift Monitor (Prototype)
 
-Instruction manuals for software usually get old fast because the software changes every day.
-This AI watches the changes and instantly rewrites the manual so it is never out of date.
+This repository contains a small, personal proof-of-concept for a **Documentation Drift Monitor**.
 
-## What This Is
+The goal is to experiment with a helper that can:
 
-A small PoC that:
+- Compare **code/config snapshots** to **documentation excerpts**
+- Highlight potential **drift** between what’s implemented vs what’s described
+- Produce a compact **drift report** (sections, items, severity)
+- Append a minimal **evidence record** whenever a drift check is run
 
-- Looks at `git diff` between two revisions in a repo.
-- Summarizes code changes.
-- Suggests which doc files (Markdown) might need updates.
+This is a personal R&D prototype, not a production documentation or compliance system.
 
-It does not automatically push commits; it just prints suggestions.
+## Goals
 
-## IP-Safety Boundaries
+- Make it easier for an individual engineer to:
+  - Point the tool at a small part of the code/config and related docs
+  - Get a **concise report** of likely mismatches (“doc says X, code does Y”)
+  - Track over time when drift checks were run and what they found.
+- Keep inputs, outputs, and code small enough to understand quickly.
 
-- No complex internal data model or document graph.
-- Works on plain Markdown docs.
-- Suitable as a basic public example.
+## Non-goals
 
-## Files
+- Full documentation platform or docs engine
+- Automated docs generation
+- Large-scale, repo-wide indexing or search
 
-- `src/change_detector.py` -- wraps `git diff`.
-- `src/doc_suggester.py` -- maps changes to docs.
-- `src/main.py` -- CLI entry.
+## Status
 
-## Example
+- [x] Initial specification (`SPEC.md`)
+- [x] Minimal flow: code/config + doc excerpts -> drift report
+- [x] Evidence log of drift checks
+- [x] Basic CLI
+- [x] Run instructions in README
+
+## How this repo is structured
+
+- `SPEC.md` -- detailed specification for this prototype
+- `DISCLAIMER.md` -- IP and usage disclaimer
+- `memory/constitution.md` -- constraints/instructions for IDE agents
+- `src/` -- Python implementation
+  - `models.py` -- dataclasses for ScopeConfig, DriftItem, DriftReport, EvidenceEntry
+  - `loader.py` -- scope config loader and file readers
+  - `extractor.py` -- heuristic entity extraction (endpoints, flags)
+  - `comparator.py` -- drift comparison logic and severity labeling
+  - `reporter.py` -- report formatting (JSON and Markdown)
+  - `evidence.py` -- append-only JSONL evidence logging
+  - `cli.py` -- click CLI entry point
+- `fixtures/` -- sample scope configs, code/config snippets, and doc excerpts
+- `tests/` -- pytest test suite
+
+---
+
+## Quick Start
+
+### Install dependencies
 
 ```bash
-python src/main.py --repo-path demo_repo --since HEAD~1
+pip install -r requirements.txt
 ```
+
+### Run a drift check
+
+```bash
+# JSON output (default)
+python -m src.cli --scope fixtures/scope.yaml
+
+# Markdown output
+python -m src.cli --scope fixtures/scope.yaml --format markdown
+
+# Write report to a file
+python -m src.cli --scope fixtures/scope.yaml --out report.json
+
+# Append evidence log
+python -m src.cli --scope fixtures/scope.yaml --log evidence.jsonl
+
+# Check feature flags instead of endpoints
+python -m src.cli --scope fixtures/scope_flags.yaml --format markdown
+```
+
+### CLI options
+
+```text
+Usage: python -m src.cli [OPTIONS]
+
+Options:
+  --scope PATH                Path to the scope config YAML file. [required]
+  --out PATH                  Path to write the drift report. Prints to stdout
+                              if omitted.
+  --log PATH                  Path to the evidence log file (JSONL). Appends
+                              an entry per run.
+  --format [json|markdown]    Output format for the drift report.
+  --base-dir DIRECTORY        Base directory for resolving relative file paths
+                              in the scope config. Defaults to current working
+                              directory.
+  --help                      Show this message and exit.
+```
+
+### Run tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+## Scope Config Format
+
+A scope config is a YAML file that tells the tool what to check:
+
+```yaml
+scope_id: "notifications-service-endpoints"
+code_paths:
+  - "fixtures/code/notifications.py"
+config_paths:
+  - "fixtures/config/notifications.yaml"
+doc_paths:
+  - "fixtures/docs/notifications-api.md"
+focus: "endpoints"   # "endpoints" or "flags"
+```
+
+Paths are resolved relative to the current working directory (or `--base-dir` if specified).
+
+## Evidence Log
+
+Each run with `--log` appends a single JSONL entry:
+
+```json
+{"timestamp":"2025-01-09T14:22:00Z","scope_id":"notifications-service-endpoints","total_items":3,"overall_severity":"high"}
+```
+
+See `SPEC.md` for detailed requirements.
+
+---

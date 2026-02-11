@@ -1,0 +1,8 @@
+scope_id: "notifications-service-endpoints"
+code_paths:
+  - "fixtures/code/notifications.py"
+config_paths:
+  - "fixtures/config/notifications.yaml"
+doc_paths:
+  - "fixtures/docs/notifications-api.md"
+focus: "endpoints"

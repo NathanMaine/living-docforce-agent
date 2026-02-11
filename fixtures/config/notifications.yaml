@@ -1,0 +1,14 @@
+# Notifications service configuration
+service:
+  name: notifications
+  version: "2.1.0"
+
+defaults:
+  channel: email
+  retry_count: 3
+  timeout_seconds: 30
+
+channels:
+  - email
+  - sms
+  - push
