@@ -11,6 +11,21 @@ The goal is to experiment with a helper that can:
 
 This is a personal R&D prototype, not a production documentation or compliance system.
 
+<!-- current-status:start -->
+## Current status
+
+Last update applied: 2026-12-27.
+
+**Changed in this update**
+
+- Updated `.gitignore`.
+
+**Checked**
+
+- On macOS: 64 tests pass.
+- `python -m src.cli --scope fixtures/scope.yaml` runs without errors.
+<!-- current-status:end -->
+
 ## Goals
 
 - Make it easier for an individual engineer to:
